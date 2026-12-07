@@ -147,6 +147,7 @@ model Program {
   shortDescription String        // Summary for cards & previews
   description      String        // Full rich description
   imageUrl         String?       // Featured image URL
+  imageAlt         String?       // Accessible alt text for the program image
   featured         Boolean       @default(false)
   displayOrder     Int           @default(0)
   status           ProgramStatus @default(DRAFT)

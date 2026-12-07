@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useRef, ChangeEvent } from 'react'
-import { uploadImage } from '@/lib/uploadClient'
+import { useState } from 'react'
 import Image from 'next/image'
+import ImagePicker from '@/components/admin/ImagePicker'
 import StatusBadge from '@/components/admin/StatusBadge'
 import EmptyState from '@/components/admin/EmptyState'
 import { PROGRAM_CATEGORIES } from '@/lib/validations'
@@ -21,6 +21,7 @@ interface FormState {
   shortDescription: string
   description: string
   imageUrl: string
+  imageAlt: string
   featured: boolean
   displayOrder: number
   status: 'DRAFT' | 'PUBLISHED'
@@ -33,6 +34,7 @@ const emptyForm: FormState = {
   shortDescription: '',
   description: '',
   imageUrl: '',
+  imageAlt: '',
   featured: false,
   displayOrder: 1,
   status: 'DRAFT',
@@ -64,10 +66,6 @@ export default function ProgramsManager({
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [autoSlug, setAutoSlug] = useState(true)
-
-  // Image Upload state
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [uploadingImage, setUploadingImage] = useState(false)
 
   // Delete modal state
   const [deleteTarget, setDeleteTarget] = useState<Program | null>(null)
@@ -104,6 +102,7 @@ export default function ProgramsManager({
       shortDescription: p.shortDescription,
       description: p.description,
       imageUrl: p.imageUrl ?? '',
+      imageAlt: p.imageAlt ?? '',
       featured: p.featured,
       displayOrder: p.displayOrder,
       status: p.status,
@@ -121,39 +120,6 @@ export default function ProgramsManager({
       title,
       slug: autoSlug ? slugify(title) : prev.slug,
     }))
-  }
-
-  // Handle Image Upload to Cloudinary
-  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setFormErrors((prev) => ({ ...prev, image: 'Please choose a JPEG, PNG, or WebP image.' }))
-      return
-    }
-
-    setUploadingImage(true)
-    setFormErrors((prev) => {
-      const next = { ...prev }
-      delete next.image
-      return next
-    })
-
-    try {
-      const result = await uploadImage(file, 'programs')
-      if (!result.ok) {
-        setFormErrors((prev) => ({ ...prev, image: result.message }))
-      } else {
-        const media = result.media
-        setFormData((prev) => ({ ...prev, imageUrl: media.url }))
-      }
-    } catch {
-      setFormErrors((prev) => ({ ...prev, image: 'Upload failed unexpectedly. Please try again.' }))
-    } finally {
-      setUploadingImage(false)
-      if (fileInputRef.current) fileInputRef.current.value = ''
-    }
   }
 
   // Submit Create or Edit
@@ -646,46 +612,18 @@ export default function ProgramsManager({
                 </div>
               </div>
 
-              {/* Featured Image Upload / URL */}
-              <div>
-                <label className="block text-xs font-bold text-gray-800 uppercase tracking-wider mb-1">
-                  Program Image (Upload or URL)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    placeholder="/images/tcip-youth-leadership.jpg or https://..."
-                    className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#16A34A]/30 focus:border-[#16A34A]"
-                  />
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploadingImage}
-                    className="px-3.5 py-2 text-xs font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                  >
-                    {uploadingImage ? 'Uploading…' : 'Upload'}
-                  </button>
-                </div>
+              {/* Program Image (Select from Gallery or Upload New Image to tcip/programs) */}
+              <div className="rounded-xl border border-gray-200 p-4 bg-gray-50/40">
+                <ImagePicker
+                  label="Program Image"
+                  value={formData.imageUrl}
+                  purpose="programs"
+                  resetLabel="Remove Image"
+                  onChange={(url) => setFormData((prev) => ({ ...prev, imageUrl: url }))}
+                  alt={formData.imageAlt}
+                  onAltChange={(alt) => setFormData((prev) => ({ ...prev, imageAlt: alt }))}
+                />
                 {formErrors.image && <p className="text-red-600 text-xs mt-1">{formErrors.image}</p>}
-                {formData.imageUrl && (
-                  <div className="mt-2 relative w-20 h-14 rounded-lg overflow-hidden border border-gray-200">
-                    <Image
-                      src={formData.imageUrl}
-                      alt="Preview"
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                )}
               </div>
 
               {/* Short Description */}

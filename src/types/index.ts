@@ -14,6 +14,7 @@ export interface Program {
   shortDescription: string
   description: string
   imageUrl?: string | null
+  imageAlt?: string | null
   featured: boolean
   displayOrder: number
   status: 'DRAFT' | 'PUBLISHED'

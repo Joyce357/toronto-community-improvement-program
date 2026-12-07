@@ -181,15 +181,21 @@ export async function getFeaturedEvent(id: string) {
   }
 }
 
-/** Returns up to 2 published events for the homepage (admin-selected event first). */
+/** Returns up to 2 published upcoming events for the homepage (admin-selected event first). */
 export async function getHomepageEvents(featuredEventId: string) {
   try {
+    const startOfToday = new Date()
+    startOfToday.setUTCHours(0, 0, 0, 0)
+
     const picked = featuredEventId
-      ? await prisma.event.findFirst({ where: { id: featuredEventId, published: true } })
+      ? await prisma.event.findFirst({
+          where: { id: featuredEventId, published: true, date: { gte: startOfToday } },
+        })
       : null
     const others = await prisma.event.findMany({
       where: {
         published: true,
+        date: { gte: startOfToday },
         ...(picked ? { id: { not: picked.id } } : {}),
       },
       orderBy: [{ featured: 'desc' }, { date: 'asc' }],

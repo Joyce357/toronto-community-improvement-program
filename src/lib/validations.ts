@@ -273,6 +273,13 @@ export const programSchema = z.object({
     .max(500)
     .optional()
     .or(z.literal('')),
+  imageAlt: z
+    .string()
+    .max(200, 'Alt text is too long.')
+    .trim()
+    .optional()
+    .nullable()
+    .or(z.literal('')),
   featured: z.boolean().default(false),
   displayOrder: z.coerce.number().int().min(0).default(0),
   status: z.enum(['DRAFT', 'PUBLISHED']).default('DRAFT'),

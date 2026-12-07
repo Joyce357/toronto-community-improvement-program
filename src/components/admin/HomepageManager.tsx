@@ -245,12 +245,19 @@ export default function HomepageManager({ initialContent, programs, events, stor
       </Section>
 
       {/* 3. SERVICES / PROGRAMS DISPLAY */}
-      <Section title="3. Services / Programs Display" description="Select which existing Programs appear on the homepage. Program images are managed in Programs (Services).">
+      <Section title="3. Services / Programs Display" description="Select which existing Programs appear on the homepage. Leave none checked to automatically display your featured published Programs.">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+          <p className="text-xs font-semibold text-[#111827]">
+            Program cards are managed under Programs (Services).
+          </p>
+          <Link
+            href="/admin/programs"
+            className="inline-flex items-center justify-center text-xs font-bold px-3.5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white transition-colors shrink-0"
+          >
+            Manage Programs
+          </Link>
+        </div>
         <MultiPick options={programs} selected={c.featuredProgramIds} onChange={(ids) => setC({ ...c, featuredProgramIds: ids })} max={8} empty="No programs yet. Add one in Programs (Services)." />
-        <p className={hint}>
-          Leave none checked to automatically display your published Programs. To edit a Program&apos;s image or text, open{' '}
-          <Link href="/admin/programs" className="text-[#16A34A] font-semibold underline">Programs (Services)</Link>.
-        </p>
       </Section>
 
       {/* 4. IMPACT */}
@@ -344,7 +351,26 @@ export default function HomepageManager({ initialContent, programs, events, stor
       </Section>
 
       {/* 7. FEATURED STORY */}
-      <Section title="7. Featured Story / Blog" description="Select an existing News/Blog story to feature. Its image and text come directly from News (Blog).">
+      <Section title="7. Featured Story / Blog" description="Select an existing published News/Blog story to feature on the homepage. If no published stories or events exist, the homepage section is hidden automatically.">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+          <p className="text-xs font-semibold text-[#111827]">
+            Stories are managed under News (Blog). Events are managed under Events.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/admin/news"
+              className="inline-flex items-center justify-center text-xs font-bold px-3.5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white transition-colors"
+            >
+              Manage Stories
+            </Link>
+            <Link
+              href="/admin/events"
+              className="inline-flex items-center justify-center text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-[#111827] transition-colors"
+            >
+              Manage Events
+            </Link>
+          </div>
+        </div>
         <div className="flex flex-col sm:flex-row gap-4 items-start">
           {selectedStory?.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -359,16 +385,12 @@ export default function HomepageManager({ initialContent, programs, events, stor
                 ))}
               </select>
             </Field>
-            <p className={`${hint} mt-1.5`}>
-              To update a story&apos;s image, edit it in{' '}
-              <Link href="/admin/news" className="text-[#16A34A] font-semibold underline">News (Blog)</Link>.
-            </p>
           </div>
         </div>
       </Section>
 
       {/* 8. FEATURED EVENT */}
-      <Section title="8. Featured Event" description="Select an existing Event to feature first. Its image and details come directly from Events.">
+      <Section title="8. Featured Event" description="Select an existing published upcoming Event to feature first on the homepage.">
         <div className="flex flex-col sm:flex-row gap-4 items-start">
           {selectedEvent?.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -377,16 +399,12 @@ export default function HomepageManager({ initialContent, programs, events, stor
           <div className="flex-1 w-full">
             <Field title="Featured Event">
               <select className={input} value={c.featuredEventId} onChange={(e) => setC({ ...c, featuredEventId: e.target.value })}>
-                <option value="">Automatic (next published event)</option>
+                <option value="">Automatic (next published upcoming event)</option>
                 {events.map((ev) => (
                   <option key={ev.id} value={ev.id}>{ev.title}{ev.live ? '' : ' (draft)'}</option>
                 ))}
               </select>
             </Field>
-            <p className={`${hint} mt-1.5`}>
-              To update an event&apos;s image, edit it in{' '}
-              <Link href="/admin/events" className="text-[#16A34A] font-semibold underline">Events</Link>.
-            </p>
           </div>
         </div>
       </Section>

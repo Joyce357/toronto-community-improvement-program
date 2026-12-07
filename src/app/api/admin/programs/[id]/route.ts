@@ -83,6 +83,7 @@ export async function PATCH(
         ...('shortDescription' in body && data.shortDescription !== undefined && { shortDescription: data.shortDescription }),
         ...('description' in body && data.description !== undefined && { description: data.description }),
         ...('imageUrl' in body && data.imageUrl !== undefined && { imageUrl: data.imageUrl || null }),
+        ...('imageAlt' in body && data.imageAlt !== undefined && { imageAlt: data.imageAlt || null }),
         ...('featured' in body && data.featured !== undefined && { featured: data.featured }),
         ...('displayOrder' in body && data.displayOrder !== undefined && { displayOrder: data.displayOrder }),
         ...('status' in body && data.status !== undefined && { status: data.status }),

@@ -35,6 +35,8 @@ export async function PATCH(
       data: updateData,
     })
 
+    revalidatePath('/')
+    revalidatePath('/events')
     return NextResponse.json({ event })
   } catch (err) {
     console.error('[Admin Events/ID PATCH] Error:', err)

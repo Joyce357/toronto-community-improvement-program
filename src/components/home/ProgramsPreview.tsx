@@ -58,6 +58,7 @@ export interface FeaturedProgramInput {
   category: string
   shortDescription: string
   imageUrl: string | null
+  imageAlt?: string | null
 }
 
 const CARD_BADGES = [
@@ -79,7 +80,7 @@ export default function ProgramsPreview({ programs }: { programs?: FeaturedProgr
           linkText: 'Learn More',
           href: `/programs/${p.slug}`,
           image: p.imageUrl || '/images/tcip-hero-community.jpg',
-          alt: p.title,
+          alt: p.imageAlt || p.title,
         }))
       : featuredPrograms
 

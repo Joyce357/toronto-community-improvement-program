@@ -85,6 +85,7 @@ export async function POST(req: NextRequest) {
         shortDescription: data.shortDescription,
         description: data.description,
         imageUrl: data.imageUrl || null,
+        imageAlt: data.imageAlt || null,
         featured: data.featured,
         displayOrder: data.displayOrder,
         status: data.status,
